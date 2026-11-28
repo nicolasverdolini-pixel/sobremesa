@@ -60,20 +60,47 @@ const Solitario = (() => {
     return true;
   }
 
-  // Con un toque: primero a las pilas de arriba, si no, a la mejor columna.
-  function mejorDestino(o) {
+  // Con un toque solo suben los Ases; todo lo demás hay que arrastrarlo.
+  function destinoDelAs(o) {
     const cs = cartasDe(o);
-    if (!cs.length) return null;
-    if (cs.length === 1 && o.de !== 'found') {
-      for (let f = 0; f < 4; f++) if (puede(o, { a: 'found', f })) return { a: 'found', f };
-    }
-    const cols = [...Array(7).keys()].sort((a, b) => (st.tab[b].length > 0) - (st.tab[a].length > 0));
-    for (const col of cols) if (puede(o, { a: 'tab', col })) {
-      // Un Rey que ya está solo en su columna no se mueve a otra vacía.
-      if (o.de === 'tab' && o.i === 0 && !st.tab[col].length) continue;
-      return { a: 'tab', col };
-    }
+    if (cs.length !== 1 || cs[0].r !== 1 || o.de === 'found') return null;
+    for (let f = 0; f < 4; f++) if (puede(o, { a: 'found', f })) return { a: 'found', f };
     return null;
+  }
+
+  // Cartas del mazo que pueden llegar a quedar arriba del descarte (dando vueltas al mazo).
+  function accesibles() {
+    const tops = new Set(st.waste.length ? [tope(st.waste)] : []);
+    let stock = st.stock.slice(), waste = st.waste.slice();
+    const vueltas = 2 * (Math.ceil((stock.length + waste.length) / st.sacar) + 2);
+    for (let k = 0; k < vueltas; k++) {
+      if (!stock.length) { if (!waste.length) break; stock = waste.reverse(); waste = []; continue; }
+      for (let j = 0; j < st.sacar && stock.length; j++) waste.push(stock.pop());
+      tops.add(tope(waste));
+    }
+    return [...tops];
+  }
+
+  // ¿Queda alguna jugada útil? (mover cartas de ida y vuelta entre columnas sin destapar nada no cuenta)
+  function hayMovimientos() {
+    const acc = accesibles();
+    const vaAlgunaFund = c => st.found.some(f => vaAFundacion(c, f));
+    const vaAlgunaCol = (c, menos = -1) => st.tab.some((col, k) => k !== menos && vaAColumna(c, col));
+    if (acc.some(c => vaAlgunaFund(c) || vaAlgunaCol(c))) return true;
+    if (st.tab.some(col => col.length && vaAlgunaFund(tope(col)))) return true;
+    const reyEsperando = acc.some(c => c.r === 13) || st.tab.some(col => col.findIndex(c => c.up && c.r === 13) > 0);
+    for (let ci = 0; ci < 7; ci++) {
+      const col = st.tab[ci];
+      for (let i = 0; i < col.length; i++) {
+        if (!col[i].up || !vaAlgunaCol(col[i], ci)) continue;
+        if (i === 0) { if (col[i].r !== 13 && reyEsperando) return true; continue; }
+        const abajo = col[i - 1];
+        if (!abajo.up) return true; // destapa una carta
+        // Deja a la vista una carta que puede subir o recibir una del mazo.
+        if (vaAlgunaFund(abajo) || acc.some(c => vaAColumna(c, [abajo]))) return true;
+      }
+    }
+    return false;
   }
 
   function robar() {
@@ -93,17 +120,17 @@ const Solitario = (() => {
   // ---------- Pantallas ----------
   function inicio() {
     App.despierto(false);
-    const hay = st && !st.gano && st.movs > 0;
+    const hay = st && !st.gano && !st.perdio && st.movs > 0;
     const pref = App.leer('solitario:sacar', 1);
-    const ganadas = App.leer('solitario:ganadas', 0);
+    const ganadas = App.leer('solitario:ganadas', 0), perdidas = App.leer('solitario:perdidas', 0);
     const p = App.pantalla({ titulo: 'Solitario', volver: App.menu, clase: 'sol-inicio', html: `
       <div class="sol-portada">${[[0, 13], [1, 1], [2, 12], [3, 11]].map(([s, r], k) => `<span class="carta ${s === 1 || s === 2 ? 'roja' : ''}" style="--g:${(k - 1.5) * 9}deg">${carta({ s, r, up: true })}</span>`).join('')}</div>
-      ${ganadas ? `<p class="bajada">Ganaste ${ganadas} ${ganadas === 1 ? 'vez' : 'veces'} 🏆</p>` : ''}
+      ${ganadas || perdidas ? `<p class="bajada">🏆 ${ganadas} ${ganadas === 1 ? 'ganada' : 'ganadas'} · 😕 ${perdidas} ${perdidas === 1 ? 'perdida' : 'perdidas'}</p>` : ''}
       ${hay ? `<button class="btn grande amarillo" id="seguir">▶ Seguir partida <small>(${st.movs} movimientos)</small></button>` : ''}
       <div class="opcion"><span>Sacar del mazo</span><div class="segmentos" id="sacar">
         <button data-v="1" class="${pref === 1 ? 'on' : ''}">De a 1</button><button data-v="3" class="${pref === 3 ? 'on' : ''}">De a 3 (difícil)</button></div></div>
       <div class="como"><b>Cómo se juega</b>
-        <p>Armá las 4 pilas de arriba con cada palo en orden, del As al Rey. En las columnas, las cartas se ponen de mayor a menor alternando rojo y negro, y en un lugar vacío solo va un Rey. Arrastrá las cartas con el dedo o tocalas y van solas al mejor lugar. Tocá el mazo para sacar cartas.</p></div>
+        <p>Armá las 4 pilas de arriba con cada palo en orden, del As al Rey. En las columnas, las cartas se ponen de mayor a menor alternando rojo y negro, y en un lugar vacío solo va un Rey. Arrastrá las cartas con el dedo; solo los Ases suben solos con un toque. Tocá el mazo para sacar cartas. Si no quedan jugadas posibles, perdiste.</p></div>
       <div class="acciones"><button class="btn grande verde" id="nueva">${hay ? 'Partida nueva' : '¡Repartir!'}</button></div>` });
     p.querySelectorAll('#sacar button').forEach(b => {
       b.onclick = () => { App.guardar('solitario:sacar', +b.dataset.v); p.querySelectorAll('#sacar button').forEach(x => x.classList.toggle('on', x === b)); };
@@ -170,7 +197,7 @@ const Solitario = (() => {
       });
       p.querySelector('#movs').textContent = `${st.movs} ${st.movs === 1 ? 'movimiento' : 'movimientos'}`;
       p.querySelector('#reloj').textContent = `⏱ ${fmt(st.tiempo)}`;
-      p.querySelector('#deshacer').disabled = !st.hist.length;
+      p.querySelector('#deshacer').disabled = !st.hist.length || st.gano || st.perdio;
       p.querySelector('#auto').disabled = !(todoALaVista() && !gano());
     }
 
@@ -178,6 +205,30 @@ const Solitario = (() => {
       guardar();
       pintar();
       if (gano() && !st.gano) ganar();
+      else if (!st.gano && !st.perdio && !hayMovimientos()) perder();
+    }
+
+    function perder() {
+      st.perdio = true;
+      guardar();
+      clearInterval(intervalo);
+      App.guardar('solitario:perdidas', App.leer('solitario:perdidas', 0) + 1);
+      pintar();
+      Sonido.error();
+      setTimeout(() => {
+        const d = document.createElement('div');
+        d.className = 'modal ver';
+        d.innerHTML = `<div class="modal-caja ganador"><span class="emo">😕</span><h2>No quedan movimientos</h2>
+          <p>Esta partida cuenta como perdida.</p><p style="font-size:1rem;opacity:.8">${st.found.reduce((s, f) => s + f.length, 0)} de 52 cartas arriba · ${fmt(st.tiempo)}</p>
+          <div class="fila"><button class="btn gris" data-r="ver">Ver la mesa</button><button class="btn verde" data-r="otra">Repartir</button></div></div>`;
+        document.body.appendChild(d);
+        d.addEventListener('click', e => {
+          const b = e.target.closest('[data-r]');
+          if (!b) return;
+          d.remove();
+          if (b.dataset.r === 'otra') { st = nueva(st.sacar); guardar(); Sonido.carta(); jugar(); }
+        });
+      }, 500);
     }
 
     function ganar() {
@@ -223,7 +274,7 @@ const Solitario = (() => {
     let arrastre = null;
     p.addEventListener('pointerdown', e => {
       const el = e.target.closest('.carta[data-o]');
-      if (!el) return;
+      if (!el || st.gano || st.perdio) return;
       const o = origenDe(el);
       const grupo = o.de === 'tab' ? [...p.querySelectorAll(`.sol-col[data-col="${o.col}"] .carta`)].slice(o.i) : [el];
       arrastre = { o, grupo, x0: e.clientX, y0: e.clientY, movio: false, id: e.pointerId };
@@ -241,7 +292,7 @@ const Solitario = (() => {
       const a = arrastre;
       arrastre = null;
       if (!a.movio) {
-        if (!intentar(a.o, mejorDestino(a.o))) { a.grupo[0].classList.add('no'); setTimeout(() => a.grupo[0].classList.remove('no'), 300); }
+        if (!intentar(a.o, destinoDelAs(a.o))) { a.grupo[0].classList.add('no'); setTimeout(() => a.grupo[0].classList.remove('no'), 300); }
         return;
       }
       a.grupo.forEach(g => { g.style.visibility = 'hidden'; });
@@ -252,8 +303,9 @@ const Solitario = (() => {
     p.addEventListener('pointerup', soltar);
     p.addEventListener('pointercancel', soltar);
 
-    p.querySelector('[data-zona="stock"]').onclick = () => { robar(); Sonido.carta(); despuesDeMover(); };
+    p.querySelector('[data-zona="stock"]').onclick = () => { if (st.gano || st.perdio) return; robar(); Sonido.carta(); despuesDeMover(); };
     p.querySelector('#deshacer').onclick = () => {
+      if (st.gano || st.perdio) return;
       const h = st.hist.pop();
       if (!h) return;
       st = { ...JSON.parse(h), hist: st.hist };
@@ -281,7 +333,7 @@ const Solitario = (() => {
     };
 
     const intervalo = setInterval(() => {
-      if (document.hidden || st.gano || !st.movs) return;
+      if (document.hidden || st.gano || st.perdio || !st.movs) return;
       st.tiempo++;
       p.querySelector('#reloj').textContent = `⏱ ${fmt(st.tiempo)}`;
       if (st.tiempo % 10 === 0) guardar();
