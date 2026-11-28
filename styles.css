@@ -1217,3 +1217,34 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -.01em; }
 .lb-final .emo { font-size: 4.5rem; }
 .lb-final h2 { font-size: 2.1rem; }
 .lb-muerto { opacity: .6; }
+
+/* =========================================================
+   Trivia en red
+   ========================================================= */
+
+.tv-banco { width: auto !important; text-align: center; font-size: 1rem; }
+.tv-pregunta {
+  background: var(--blanco); color: #2a1640; border-radius: 22px; padding: 18px 16px; margin-bottom: 14px;
+  font-family: var(--fuente); font-weight: 700; font-size: 1.35rem; line-height: 1.25; text-align: center;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, .25); animation: saltar .35s cubic-bezier(.2, 1.6, .4, 1);
+}
+.tv-opciones { display: grid; gap: 10px; }
+.btn.tv-op { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 1.15rem; padding: 16px 14px; line-height: 1.2; }
+.btn.tv-op.amarillo { color: #4a2c00; }
+.tv-forma { width: 34px; height: 34px; flex: none; border-radius: 10px; background: rgba(0, 0, 0, .18); display: grid; place-items: center; font-size: 1.1rem; }
+.btn.tv-op.elegida { outline: 4px solid #fff; filter: none !important; }
+.btn.tv-op.apagada { opacity: .35; filter: grayscale(.6) !important; }
+.tv-res { display: flex; align-items: center; gap: 12px; border-radius: 18px; padding: 12px 14px; background: rgba(255, 255, 255, .06); }
+.tv-res span:last-child { display: flex; flex-direction: column; }
+.tv-res small { color: var(--suave); font-size: .85rem; }
+.tv-res.ok { background: var(--verde); box-shadow: 0 5px 0 var(--verde-s); }
+.tv-res.ok small { color: rgba(255, 255, 255, .9); }
+.tv-res.mal { background: rgba(255, 77, 94, .3); }
+.tv-mio { text-align: center; font-family: var(--fuente); font-size: 1.6rem; margin: 14px 0 8px; animation: saltar .4s cubic-bezier(.2, 1.6, .4, 1); }
+.tv-mio.bien { color: var(--amarillo); }
+.tv-mio.mal { color: var(--suave); }
+.tv-tabla { list-style: none; padding: 0; margin: 0 0 6px; display: flex; flex-direction: column; gap: 6px; }
+.tv-tabla li { display: flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, .06); border-radius: 12px; padding: 8px 12px; }
+.tv-tabla li b { flex: 1; }
+.tv-tabla li small { color: var(--verde); font-weight: 800; }
+.tv-tabla li strong { font-family: var(--fuente); font-size: 1.2rem; min-width: 50px; text-align: right; }

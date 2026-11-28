@@ -172,7 +172,7 @@ const App = (() => {
     { id: 'truco', tipo: 'ayuda', nombre: 'Anotador de Truco', bajada: 'Nosotros y Ellos, con fósforos', emoji: '🃏', color: 'verde', ir: () => Truco.inicio() },
     { id: 'equipos', tipo: 'ayuda', nombre: 'Sorteo de equipos', bajada: 'Armá equipos al azar', emoji: '🎲', color: 'rosa', ir: () => Equipos.inicio() },
   ];
-  const PROXIMOS = ['Lobo', '¿Qué preferís?', 'Yo nunca nunca', 'Tutti frutti', 'Trivia', 'Chinchón', 'Generala'];
+  const PROXIMOS = ['¿Qué preferís?', 'Yo nunca nunca', 'Chinchón', 'Generala'];
 
   const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const instalada = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
