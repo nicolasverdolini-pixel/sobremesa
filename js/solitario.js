@@ -60,11 +60,19 @@ const Solitario = (() => {
     return true;
   }
 
-  // Con un toque solo suben los Ases; todo lo demás hay que arrastrarlo.
-  function destinoDelAs(o) {
+  // Con un toque: primero a las pilas de arriba, si no, a la mejor columna.
+  function mejorDestino(o) {
     const cs = cartasDe(o);
-    if (cs.length !== 1 || cs[0].r !== 1 || o.de === 'found') return null;
-    for (let f = 0; f < 4; f++) if (puede(o, { a: 'found', f })) return { a: 'found', f };
+    if (!cs.length) return null;
+    if (cs.length === 1 && o.de !== 'found') {
+      for (let f = 0; f < 4; f++) if (puede(o, { a: 'found', f })) return { a: 'found', f };
+    }
+    const cols = [...Array(7).keys()].sort((a, b) => (st.tab[b].length > 0) - (st.tab[a].length > 0));
+    for (const col of cols) if (puede(o, { a: 'tab', col })) {
+      // Un Rey que ya está solo en su columna no se mueve a otra vacía.
+      if (o.de === 'tab' && o.i === 0 && !st.tab[col].length) continue;
+      return { a: 'tab', col };
+    }
     return null;
   }
 
@@ -130,7 +138,7 @@ const Solitario = (() => {
       <div class="opcion"><span>Sacar del mazo</span><div class="segmentos" id="sacar">
         <button data-v="1" class="${pref === 1 ? 'on' : ''}">De a 1</button><button data-v="3" class="${pref === 3 ? 'on' : ''}">De a 3 (difícil)</button></div></div>
       <div class="como"><b>Cómo se juega</b>
-        <p>Armá las 4 pilas de arriba con cada palo en orden, del As al Rey. En las columnas, las cartas se ponen de mayor a menor alternando rojo y negro, y en un lugar vacío solo va un Rey. Arrastrá las cartas con el dedo; solo los Ases suben solos con un toque. Tocá el mazo para sacar cartas. Si no quedan jugadas posibles, perdiste.</p></div>
+        <p>Armá las 4 pilas de arriba con cada palo en orden, del As al Rey. En las columnas, las cartas se ponen de mayor a menor alternando rojo y negro, y en un lugar vacío solo va un Rey. Tocá una carta y va sola al mejor lugar, o arrastrala con el dedo. Tocá el mazo para sacar cartas. Si no quedan jugadas posibles, perdiste.</p></div>
       <div class="acciones"><button class="btn grande verde" id="nueva">${hay ? 'Partida nueva' : '¡Repartir!'}</button></div>` });
     p.querySelectorAll('#sacar button').forEach(b => {
       b.onclick = () => { App.guardar('solitario:sacar', +b.dataset.v); p.querySelectorAll('#sacar button').forEach(x => x.classList.toggle('on', x === b)); };
@@ -292,7 +300,7 @@ const Solitario = (() => {
       const a = arrastre;
       arrastre = null;
       if (!a.movio) {
-        if (!intentar(a.o, destinoDelAs(a.o))) { a.grupo[0].classList.add('no'); setTimeout(() => a.grupo[0].classList.remove('no'), 300); }
+        if (!intentar(a.o, mejorDestino(a.o))) { a.grupo[0].classList.add('no'); setTimeout(() => a.grupo[0].classList.remove('no'), 300); }
         return;
       }
       a.grupo.forEach(g => { g.style.visibility = 'hidden'; });

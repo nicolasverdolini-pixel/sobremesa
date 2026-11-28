@@ -11,7 +11,7 @@ Juegos para jugar con amigos y familia en la juntada. Se instala en el celu como
 - **Damas** — contra la compu (3 niveles) o de a dos, con reglas configurables (`js/damas-motor.js`).
 - **Granizada** — para jugar solo: atajá con la parrilla los choripanes que caen del cielo y esquivá el granizo y los rayos. Todo dibujado en `js/granizada.js`.
 - **Racimo** — para jugar solo: juego de bloques propio. Juntá 4 del mismo color, explotan y contagian a las vecinas. Reglas en `js/racimo-reglas.js`.
-- **Solitario** — para jugar solo: el clásico Klondike. Se arrastra (solo los Ases suben con un toque) y si no quedan jugadas útiles cuenta como derrota.
+- **Solitario** — para jugar solo: el clásico Klondike. Con un toque las cartas van solas a su lugar (o se arrastran) y si no quedan jugadas útiles cuenta como derrota.
 - **Klotski** — para jugar solo: sacá el bloque grande de la caja. 32 niveles generados y verificados con un resolvedor (`js/klotski-reglas.js`), que también da las pistas.
 - **Nonogramas** — para jugar solo: pintar por números. 13 dibujos y tableros al azar de 5×5, 10×10 y 15×15, todos verificados con un resolvedor lógico (`js/nonograma-reglas.js`).
 - **Sudoku** — para jugar solo: cuatro niveles, cada tablero se genera al azar con solución única.
