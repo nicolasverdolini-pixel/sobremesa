@@ -1183,3 +1183,37 @@ h1, h2 { margin: 0; font-weight: 700; letter-spacing: -.01em; }
 .nn-tablero.ganado .nn-c:not(.lleno) { background: #fff8ec; }
 .nn-c.revela { animation: saltar .4s cubic-bezier(.2, 1.6, .4, 1); box-shadow: none; }
 .nn-herr { max-width: 320px; margin: 0 auto 6px; }
+
+/* =========================================================
+   El Lobo en red
+   ========================================================= */
+
+.lb-cielo { display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 22px; padding: 12px; margin-bottom: 12px; font-family: var(--fuente); font-size: 1.3rem; }
+.lb-cielo span { font-size: 2.2rem; }
+.lb-cielo.noche { background: linear-gradient(160deg, #0f0b24, #2a1d52); box-shadow: inset 0 0 30px rgba(143, 107, 255, .3); }
+.lb-cielo.dia { background: linear-gradient(160deg, #ffd36b, #ff9a4a); color: #4a2c00; }
+.lb-dorso { background: radial-gradient(circle at 70% 25%, #fff6c8 0 9%, transparent 10%), linear-gradient(170deg, #0f0b24, #3a2468) !important; }
+.lb-frente.lobo { border-color: var(--rojo) !important; }
+.lb-frente.lobo b { color: var(--rojo-s); }
+.lb-frente b { font-size: 2.3rem; }
+.lb-frente small { text-align: center; line-height: 1.35; }
+.lb-compas { margin-top: 6px; font-weight: 800; color: var(--rojo-s) !important; }
+.lb-votos .btn.voto.elegido { outline: 4px solid #fff; transform: translateY(3px); }
+.lb-visto { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.lb-visto span { background: rgba(255, 255, 255, .07); border-radius: 12px; padding: 8px 12px; font-weight: 800; }
+.lb-visto .es { background: rgba(255, 77, 94, .25); color: #ffb3bc; }
+.lb-anuncio { text-align: center; background: rgba(255, 255, 255, .07); border-radius: 22px; padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: saltar .4s cubic-bezier(.2, 1.6, .4, 1); }
+.lb-anuncio.muerte { background: rgba(255, 77, 94, .16); border: 2px solid rgba(255, 77, 94, .5); }
+.lb-anuncio .emo { font-size: 3rem; line-height: 1; }
+.lb-anuncio b { font-family: var(--fuente); font-size: 1.3rem; }
+.lb-rol { display: inline-block; background: rgba(255, 255, 255, .12); border-radius: 999px; padding: 3px 10px; font-weight: 800; }
+.lb-fantasma { text-align: center; background: rgba(201, 184, 239, .1); border: 2px dashed rgba(201, 184, 239, .4); border-radius: 20px; padding: 12px; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
+.lb-fantasma .emo { font-size: 2.6rem; }
+.lb-todos { font-size: .95rem; line-height: 1.6; }
+.lb-mirol { display: block; margin: 16px auto 0; border: 0; background: rgba(255, 255, 255, .07); border-radius: 999px; padding: 8px 16px; color: var(--suave); font-weight: 800; }
+.lb-final { text-align: center; border-radius: 28px; padding: 20px; margin-bottom: 10px; animation: saltar .5s cubic-bezier(.2, 1.6, .4, 1); }
+.lb-final.lobos { background: linear-gradient(160deg, #3a0f1e, #7a1f3a); }
+.lb-final.pueblo { background: linear-gradient(160deg, #1d9653, #3ccf7e); }
+.lb-final .emo { font-size: 4.5rem; }
+.lb-final h2 { font-size: 2.1rem; }
+.lb-muerto { opacity: .6; }

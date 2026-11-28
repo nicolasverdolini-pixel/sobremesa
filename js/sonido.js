@@ -128,6 +128,12 @@ const Sonido = (() => {
       ruido(0.05, { vol: fuerte ? 0.55 : 0.32, filtro: fuerte ? 1400 : 2200, q: 2 });
       tono(fuerte ? 170 : 240, 0.08, { vol: fuerte ? 0.22 : 0.14 });
     },
+    // Aullido de lobo para cuando cae la noche.
+    aullido() {
+      tono(330, 1.4, { tipo: 'sine', vol: 0.22, hasta: 620 });
+      tono(620, 1.2, { tipo: 'sine', vol: 0.16, cuando: 1.1, hasta: 380 });
+      tono(165, 2.2, { tipo: 'triangle', vol: 0.05, hasta: 300 });
+    },
     restar() { tono(330, 0.18, { vol: 0.18, hasta: 220 }); },
   };
 })();
